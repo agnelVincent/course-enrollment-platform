@@ -29,10 +29,6 @@ export default function CoursesPage() {
     api.get('/courses/')
       .then((res) => setCourses(res.data))
       .catch(() => {
-        // The axios interceptor handles 401/403 — if we reach here the
-        // interceptor already tried a token refresh and failed, meaning
-        // the user is being redirected to /login. For any other error
-        // (network, 500, etc.) show the message.
         setError('Failed to load courses. Please try again.')
       })
       .finally(() => setLoading(false))
@@ -71,7 +67,13 @@ export default function CoursesPage() {
       setNewCourse({ title: '', description: '' })
       setShowCreateForm(false)
     } catch (err) {
-      setError('Failed to create course.')
+      const data = err.response?.data
+      if (data && typeof data === 'object') {
+        const firstError = Object.values(data).flat()[0]
+        setError(firstError || 'Failed to create course.')
+      } else {
+        setError('Failed to create course.')
+      }
     } finally {
       setCreateLoading(false)
     }
@@ -123,7 +125,13 @@ export default function CoursesPage() {
       setNewModuleTitle('')
       setNewModuleDesc('')
     } catch (err) {
-      setError('Failed to add module.')
+      const data = err.response?.data
+      if (data && typeof data === 'object') {
+        const firstError = Object.values(data).flat()[0]
+        setError(firstError || 'Failed to add module.')
+      } else {
+        setError('Failed to add module.')
+      }
     }
   }
 
@@ -148,7 +156,13 @@ export default function CoursesPage() {
       })
 
     } catch (err) {
-      setError('Failed to submit work.')
+      const data = err.response?.data
+      if (data && typeof data === 'object') {
+        const firstError = Object.values(data).flat()[0]
+        setError(firstError || 'Failed to submit work.')
+      } else {
+        setError('Failed to submit work.')
+      }
     }
   }
 

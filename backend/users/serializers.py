@@ -1,3 +1,4 @@
+import re
 from rest_framework import serializers
 from django.contrib.auth import authenticate
 from .models import User
@@ -11,9 +12,35 @@ class RegisterSerializer(serializers.ModelSerializer):
         fields = ['id', 'email', 'first_name', 'last_name', 'role', 'password']
 
     def validate_role(self, value):
-
         if value == User.Role.ADMIN:
             raise serializers.ValidationError("Cannot self register as an admin.")
+        return value
+
+    def validate_first_name(self, value):
+        if not re.match(r'^[a-zA-Z]+$', value):
+            raise serializers.ValidationError("First name must contain only letters.")
+        
+        if len(value.strip()) < 2:
+            raise serializers.ValidationError("First name must be at least 2 characters long.")
+        
+        return value.strip()
+
+    def validate_last_name(self, value):
+        if not re.match(r'^[a-zA-Z]+$', value):
+            raise serializers.ValidationError("Last name must contain only letters.")
+        
+        if len(value.strip()) < 2:
+            raise serializers.ValidationError("Last name must be at least 2 characters long.")
+        
+        return value.strip()
+
+    def validate_password(self, value):
+        if not any(char.isdigit() for char in value):
+            raise serializers.ValidationError("Password must contain at least one digit.")
+        
+        if not any(char.isalpha() for char in value):
+            raise serializers.ValidationError("Password must contain at least one letter.")
+        
         return value
 
     def create(self, validated_data):

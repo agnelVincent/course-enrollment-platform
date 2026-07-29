@@ -9,6 +9,11 @@ class ModuleSerializer(serializers.ModelSerializer):
         fields = ['id', 'title', 'description', 'order', 'created_at']
         read_only_fields = ['id', 'created_at']
 
+    def validate_title(self, value):
+        if len(value.strip()) < 3:
+            raise serializers.ValidationError("Module title must be at least 3 characters long.")
+        return value.strip()
+
 
 class CourseSerializer(serializers.ModelSerializer):
 
@@ -22,6 +27,16 @@ class CourseSerializer(serializers.ModelSerializer):
 
     def get_instructor_name(self, obj):
         return f'{obj.instructor.first_name} {obj.instructor.last_name}'
+
+    def validate_title(self, value):
+        if len(value.strip()) < 5:
+            raise serializers.ValidationError("Course title must be at least 5 characters long.")
+        return value.strip()
+
+    def validate_description(self, value):
+        if value and len(value.strip()) < 10:
+            raise serializers.ValidationError("Course description must be at least 10 characters long if provided.")
+        return value.strip()
 
 
 class CourseListSerializer(serializers.ModelSerializer):
@@ -54,4 +69,9 @@ class SubmissionSerializer(serializers.ModelSerializer):
         model = Submission
         fields = ['id', 'student', 'student_email', 'module', 'module_title', 'content', 'submitted_at']
         read_only_fields = ['id', 'student', 'submitted_at', 'module']
+
+    def validate_content(self, value):
+        if len(value.strip()) < 10:
+            raise serializers.ValidationError("Submission content must be at least 10 characters long.")
+        return value.strip()
 
