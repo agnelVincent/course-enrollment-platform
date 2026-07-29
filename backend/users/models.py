@@ -30,7 +30,7 @@ class User(AbstractBaseUser, PermissionsMixin):
         ADMIN = 'admin', 'Admin'
 
     email = models.EmailField(unique=True)
-    first_name = first_name = models.CharField(max_length=150)
+    first_name = models.CharField(max_length=150)
     last_name  = models.CharField(max_length=150)
     role       = models.CharField(max_length=20, choices=Role.choices, default=Role.STUDENT)
     is_active  = models.BooleanField(default=True)
