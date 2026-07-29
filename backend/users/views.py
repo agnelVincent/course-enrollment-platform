@@ -23,6 +23,37 @@ def set_auth_cookies(response, refresh):
     response.set_cookie(settings.AUTH_COOKIE_REFRESH, str(refresh), max_age=60*60*24*7, **cookie_config)
 
 
+class RefreshTokenView(APIView):
+
+    permission_classes = [AllowAny]
+    def post(self, request):
+
+        refresh_token = request.COOKIES.get(settings.AUTH_COOKIE_REFRESH)
+
+        if not refresh_token:
+            return Response({'detail': 'Refresh token missing'}, status=status.HTTP_401_UNAUTHORIZED)
+        
+        try:
+            refresh  = RefreshToken(refresh_token)
+            access   = str(refresh.access_token)
+
+        except Exception:
+            return Response({'detail': 'Invalid or expired refresh token'}, status=status.HTTP_401_UNAUTHORIZED)
+        
+        response = Response({'detail': 'Token refreshed'}, status=status.HTTP_200_OK)
+
+        response.set_cookie(
+            settings.AUTH_COOKIE_ACCESS,
+            access,
+            max_age  = 300,
+            httponly = settings.AUTH_COOKIE_HTTP_ONLY,
+            secure   = settings.AUTH_COOKIE_SECURE,
+            samesite = settings.AUTH_COOKIE_SAMESITE,
+            path     = settings.AUTH_COOKIE_PATH,
+        )
+        
+        return response
+
 class RegisterView(APIView):
     permission_classes = [AllowAny]
 
