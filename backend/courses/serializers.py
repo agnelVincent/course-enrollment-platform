@@ -34,3 +34,4 @@ class CourseListSerializer(serializers.ModelSerializer):
 
     def get_instructor_name(self, obj):
         return f'{obj.instructor.first_name} {obj.instructor.last_name}'
+
