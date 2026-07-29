@@ -11,7 +11,15 @@ from rest_framework.response import Response
 
 class CourseViewSet(viewsets.ModelViewSet):
 
-    queryset = Course.objects.all().select_related('instructor').prefetch_related('modules')
+    def get_queryset(self):
+
+        user = self.request.user
+        qs = Course.objects.select_related('instructor').prefetch_related('modules')
+
+        if user.role == 'instructor':
+            return qs.filter(instructor = user)
+        
+        return qs
 
     def get_serializer_class(self):
         if self.action == 'list':
