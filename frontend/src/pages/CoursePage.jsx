@@ -21,6 +21,8 @@ export default function CoursesPage() {
   const [newModuleTitle, setNewModuleTitle] = useState('')
   const [newModuleDesc, setNewModuleDesc] = useState('')
 
+  const [submissionText, setSubmissionText] = useState({})
+
   const fetchCourses = () => {
     setLoading(true)
     api.get('/courses/')
@@ -110,6 +112,31 @@ export default function CoursesPage() {
       setNewModuleDesc('')
     } catch (err) {
       setError('Failed to add module.')
+    }
+  }
+
+
+  const handleSubmitWork = async (e, courseId, moduleId) => {
+    e.preventDefault()
+
+    const content = submissionText[moduleId]
+    if (!content) return
+    try {
+      
+      const res = await api.post(`/courses/${courseId}/modules/${moduleId}/submissions/`, {
+        content: content
+      })
+      
+      setCourseSubmissions([...courseSubmissions, res.data])
+      
+      setSubmissionText(prev => {
+        const newState = { ...prev }
+        delete newState[moduleId]
+        return newState
+      })
+      
+    } catch (err) {
+      setError('Failed to submit work.')
     }
   }
 
@@ -274,7 +301,7 @@ export default function CoursesPage() {
                       </ul>
                     )}
                   </div>
-                  
+
                 )}
               </li>
             ))}
