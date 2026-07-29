@@ -9,7 +9,17 @@ class Course(models.Model):
                                     )
     created_at  = models.DateTimeField(auto_now_add=True)
     updated_at  = models.DateTimeField(auto_now=True)
+    
     def __str__(self):
         return self.title
 
 
+class Module(models.Model):
+    course      = models.ForeignKey(Course, on_delete=models.CASCADE, related_name='modules')
+    title       = models.CharField(max_length=255)
+    description = models.TextField(blank=True)
+    order       = models.PositiveIntegerField(default=0)
+    created_at  = models.DateTimeField(auto_now_add=True)
+ 
+    def __str__(self):
+        return f'{self.course.title} — {self.title}'
