@@ -61,6 +61,36 @@ class CourseViewSet(viewsets.ModelViewSet):
             {"detail": "Successfully enrolled in the course."}, status=status.HTTP_201_CREATED)
 
 
+
+    @action(detail=True, methods=['get'], permission_classes=[IsAuthenticated])
+    def enrolled_students(self, request, pk=None):
+        user = request.user
+
+        if user.role != 'admin':
+            return Response(
+                {"detail": "Only admins can view enrolled students."}, 
+                status=status.HTTP_403_FORBIDDEN
+            )
+            
+        course = self.get_object()
+        
+        enrolments = Enrolment.objects.filter(course=course).select_related('student')
+        
+        students_data = [
+            {
+                "id": enrolment.student.id,
+                "email": enrolment.student.email,
+                "first_name": enrolment.student.first_name,
+                "last_name": enrolment.student.last_name,
+                "enrolled_at": enrolment.enrolled_at
+            }  
+
+            for enrolment in enrolments
+        ]
+        
+        return Response(students_data, status=status.HTTP_200_OK)
+
+
 class ModuleViewSet(viewsets.ModelViewSet):
 
     serializer_class = ModuleSerializer
