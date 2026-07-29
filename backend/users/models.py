@@ -1,5 +1,5 @@
 from django.db import models
-from django.contrib.auth.models import AbstractBaseUser, BaseUserManager
+from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
 
 
 class UserManager(BaseUserManager):
@@ -15,7 +15,7 @@ class UserManager(BaseUserManager):
         return user
 
     def create_superuser(self, email, password = None, **extra_fields):
-        
+
         extra_fields.setdefault('role', 'admin')
         extra_fields.setdefault('is_staff',True)
         extra_fields.setdefault('is_superuser', True)
@@ -23,7 +23,7 @@ class UserManager(BaseUserManager):
         return self.create_user(email, password, **extra_fields)
 
     
-class User(AbstractBaseUser):
+class User(AbstractBaseUser, PermissionsMixin):
     class Role(models.TextChoices):
         STUDENT = 'student', 'Student'
         INSTRUCTOR = 'instructor', 'Instructor'
@@ -36,6 +36,8 @@ class User(AbstractBaseUser):
     is_active  = models.BooleanField(default=True)
     is_staff   = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
+
+    objects = UserManager() 
 
     USERNAME_FIELD  = 'email'
     REQUIRED_FIELDS = ['first_name', 'last_name']
