@@ -194,24 +194,88 @@ export default function CoursesPage() {
 
                 <h2>{course.title}</h2>
                 <p>{course.description || 'No description provided.'}</p>
+
                 <div className="course-footer">
                   <span className="course-meta">
                     Instructor: {course.instructor_name}
                   </span>
                   
+                  {/* Student UI */}
                   {user?.role === 'student' && !course.is_enrolled && (
-                    <button 
-                      className="btn-primary btn-small"
-                      onClick={() => handleEnrol(course.id)}
-                    >
+                    <button className="btn-primary btn-small" onClick={() => handleEnrol(course.id)}>
                       Enrol Now
                     </button>
                   )}
-
                   {user?.role === 'student' && course.is_enrolled && (
                     <span className="enrolled-badge">✓ Enrolled</span>
                   )}
+
+                  {/* Instructor UI */}
+                  {(user?.role === 'instructor' || user?.role === 'admin') && (
+                    <button className="btn-secondary btn-small" onClick={() => toggleManageCourse(course.id)}>
+                      {expandedCourseId === course.id ? 'Close' : 'Manage Course'}
+                    </button>
+                  )}
                 </div>
+
+                {/* EXPANDED INSTRUCTOR PANEL */}
+                {expandedCourseId === course.id && (user?.role === 'instructor' || user?.role === 'admin') && (
+                  <div style={{ marginTop: '1.5rem', padding: '1rem', background: '#111', borderRadius: '6px' }}>
+                    
+                    {/* Modules Section */}
+                    <h3 style={{ marginTop: 0 }}>Modules</h3>
+                    {courseModules.length === 0 ? (
+                      <p style={{ color: '#888', fontSize: '0.9rem' }}>No modules yet.</p>
+                    ) : (
+                      <ul style={{ listStyle: 'none', padding: 0 }}>
+                        {courseModules.map(mod => (
+                          <li key={mod.id} style={{ padding: '0.5rem', borderBottom: '1px solid #333' }}>
+                            <strong>{mod.title}</strong> - <span style={{color: '#888'}}>{mod.description}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+
+                    {/* Add Module Form */}
+                    <form onSubmit={(e) => handleAddModule(e, course.id)} style={{ display: 'flex', gap: '0.5rem', marginTop: '1rem' }}>
+                      <input 
+                        type="text" 
+                        placeholder="Module Title" 
+                        required 
+                        value={newModuleTitle}
+                        onChange={e => setNewModuleTitle(e.target.value)}
+                        style={{ flex: 1, padding: '0.4rem' }}
+                      />
+                      <input 
+                        type="text" 
+                        placeholder="Description (optional)" 
+                        value={newModuleDesc}
+                        onChange={e => setNewModuleDesc(e.target.value)}
+                        style={{ flex: 2, padding: '0.4rem' }}
+                      />
+                      <button type="submit" className="btn-primary btn-small">Add Module</button>
+                    </form>
+
+                    {/* Submissions Section */}
+                    <h3 style={{ marginTop: '2rem' }}>Student Submissions</h3>
+                    {courseSubmissions.length === 0 ? (
+                      <p style={{ color: '#888', fontSize: '0.9rem' }}>No submissions yet.</p>
+                    ) : (
+                      <ul style={{ listStyle: 'none', padding: 0 }}>
+                        {courseSubmissions.map(sub => (
+                          <li key={sub.id} style={{ padding: '0.75rem', background: '#222', marginBottom: '0.5rem', borderRadius: '4px' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.25rem' }}>
+                              <strong>{sub.student_email}</strong>
+                              <span style={{color: '#888', fontSize: '0.85rem'}}>{sub.module_title}</span>
+                            </div>
+                            <p style={{ margin: 0, fontStyle: 'italic' }}>"{sub.content}"</p>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                  
+                )}
               </li>
             ))}
           </ul>
