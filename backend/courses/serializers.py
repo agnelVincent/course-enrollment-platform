@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Course, Module
+from .models import Course, Module, Enrolment
 
 
 class ModuleSerializer(serializers.ModelSerializer):
@@ -27,11 +27,19 @@ class CourseSerializer(serializers.ModelSerializer):
 class CourseListSerializer(serializers.ModelSerializer):
 
     instructor_name = serializers.SerializerMethodField()
+    is_enrolled = serializers.SerializerMethodField()
 
     class Meta:
         model  = Course
-        fields = ['id', 'title', 'description', 'instructor_name', 'created_at']
+        fields = ['id', 'title', 'description', 'instructor_name', 'created_at', 'is_enrolled']
 
     def get_instructor_name(self, obj):
         return f'{obj.instructor.first_name} {obj.instructor.last_name}'
+
+    def get_is_enrolled(self, obj):
+        request = self.context.get('request')
+
+        if request and request.user.is_authenticated and request.user.role == 'student':
+            return Enrolment.objects.filter(student=request.user, course=obj).exists()
+        return False
 
