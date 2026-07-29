@@ -8,6 +8,7 @@ from .models import User
 
 
 class CookieJWTAuthentication(BaseAuthentication):
+ 
 
     def authenticate_header(self, request):
         return 'Bearer realm="api"'
@@ -20,8 +21,8 @@ class CookieJWTAuthentication(BaseAuthentication):
 
         try:
             validated_token = AccessToken(access_token)
-        except TokenError as e:
-            raise AuthenticationFailed(f'Invalid or expired token: {e}')
+        except TokenError:
+            return None
 
         try:
             user = User.objects.get(id=validated_token['user_id'])
