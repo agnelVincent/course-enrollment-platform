@@ -13,6 +13,7 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 import os
 from pathlib import Path
 from dotenv import load_dotenv
+from datetime import timedelta
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -105,6 +106,20 @@ DATABASES = {
     }
 }
 
+
+SIMPLE_JWT = {
+    'ACCESS_TOKEN_LIFETIME':  timedelta(minutes=5),
+    'REFRESH_TOKEN_LIFETIME': timedelta(days=7),
+    'ALGORITHM': 'HS256',
+    'SIGNING_KEY': SECRET_KEY,
+}
+
+AUTH_COOKIE_ACCESS   = 'access_token'
+AUTH_COOKIE_REFRESH  = 'refresh_token'
+AUTH_COOKIE_HTTP_ONLY = True
+AUTH_COOKIE_SECURE   = False   
+AUTH_COOKIE_SAMESITE = 'Lax'
+AUTH_COOKIE_PATH     = '/'
 
 
 # Password validation
