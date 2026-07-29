@@ -1,10 +1,12 @@
-from rest_framework import viewsets
+from rest_framework import viewsets, status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.exceptions import PermissionDenied
-from .models import Course, Module
+from .models import Course, Module, Enrolment
 from .serializers import CourseSerializer, CourseListSerializer, ModuleSerializer
 from .permissions import IsInstructor, IsAdmin, IsCourseOwnerOrAdmin
 from django.shortcuts import get_object_or_404
+from rest_framework.decorators import action
+from rest_framework.response import Response
 
 
 class CourseViewSet(viewsets.ModelViewSet):
@@ -30,6 +32,25 @@ class CourseViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         serializer.save(instructor=self.request.user)
+
+
+    @action(detail=True, methods=['post'], permission_classes=[IsAuthenticated])
+    def enrol(self, request, pk=None):
+        course = self.get_object()
+        user = request.user
+
+        if user.role != 'student':
+            return Response(
+                {"detail": "Only students can enrol in courses."}, status=status.HTTP_403_FORBIDDEN)
+
+        if Enrolment.objects.filter(student=user, course=course).exists():
+            return Response(
+                {"detail": "You are already enrolled in this course."}, status=status.HTTP_400_BAD_REQUEST)
+
+        Enrolment.objects.create(student=user, course=course)
+        
+        return Response(
+            {"detail": "Successfully enrolled in the course."}, status=status.HTTP_201_CREATED)
 
 
 class ModuleViewSet(viewsets.ModelViewSet):
