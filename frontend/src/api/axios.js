@@ -6,7 +6,6 @@ const api = axios.create({
 })
 
 
-
 function getCsrfToken() {
   const value = `; ${document.cookie}`
   const parts = value.split(`; csrftoken=`)
@@ -40,6 +39,7 @@ const processQueue = (error) => {
 
 
 
+
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
@@ -55,13 +55,16 @@ api.interceptors.response.use(
       return Promise.reject(error)
     }
 
-    const skipRefresh = originalRequest.url.includes('/auth/login') || originalRequest.url.includes('/auth/register') ||
-      originalRequest.url.includes('/auth/refresh') ||
-      originalRequest.url.includes('/auth/me')   
+    const skipRefresh =
+      originalRequest.url.includes('/auth/login') ||
+      originalRequest.url.includes('/auth/register') ||
+      originalRequest.url.includes('/auth/refresh')
 
     if (skipRefresh || originalRequest._retry) {
       return Promise.reject(error)
     }
+
+    const isMeProbe = originalRequest.url.includes('/auth/me')
 
     if (isRefreshing) {
       return new Promise((resolve, reject) => {
@@ -83,7 +86,7 @@ api.interceptors.response.use(
     } catch (refreshError) {
       processQueue(refreshError)
 
-      if (window.location.pathname !== '/login') {
+      if (!isMeProbe && window.location.pathname !== '/login') {
         window.location.href = '/login'
       }
 

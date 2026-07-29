@@ -28,12 +28,12 @@ export default function CoursesPage() {
     setLoading(true)
     api.get('/courses/')
       .then((res) => setCourses(res.data))
-      .catch((err) => {
-        if (err.response?.status === 401) {
-          navigate('/login')
-        } else {
-          setError('Failed to load courses. Please try again.')
-        }
+      .catch(() => {
+        // The axios interceptor handles 401/403 — if we reach here the
+        // interceptor already tried a token refresh and failed, meaning
+        // the user is being redirected to /login. For any other error
+        // (network, 500, etc.) show the message.
+        setError('Failed to load courses. Please try again.')
       })
       .finally(() => setLoading(false))
   }
