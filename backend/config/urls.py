@@ -21,6 +21,5 @@ from courses.urls import router, courses_router
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/auth/', include('users.urls')),
-    path('api/', include(router.urls)),
-    path('api/', include(courses_router.urls)),
+    path('api/', include('courses.urls')),
 ]

@@ -6,7 +6,12 @@ from rest_framework_simplejwt.exceptions import TokenError
 
 from .models import User
 
+
 class CookieJWTAuthentication(BaseAuthentication):
+
+    def authenticate_header(self, request):
+        return 'Bearer realm="api"'
+
     def authenticate(self, request):
         access_token = request.COOKIES.get(settings.AUTH_COOKIE_ACCESS)
 
@@ -16,16 +21,14 @@ class CookieJWTAuthentication(BaseAuthentication):
         try:
             validated_token = AccessToken(access_token)
         except TokenError as e:
-            raise AuthenticationFailed(f' Invalid or expired token... {e}')
+            raise AuthenticationFailed(f'Invalid or expired token: {e}')
 
         try:
-            user = User.objects.get(id = validated_token['user_id'])
+            user = User.objects.get(id=validated_token['user_id'])
         except User.DoesNotExist:
-            raise AuthenticationFailed('user not found')
+            raise AuthenticationFailed('User not found')
 
         if not user.is_active:
-            raise AuthenticationFailed('user is inactive')
+            raise AuthenticationFailed('User account is inactive')
 
         return (user, validated_token)
-
-        
