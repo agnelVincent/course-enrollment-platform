@@ -18,6 +18,7 @@ export default function CoursesPage() {
   const [expandedCourseId, setExpandedCourseId] = useState(null)
   const [courseModules, setCourseModules] = useState([])
   const [courseSubmissions, setCourseSubmissions] = useState([])
+  const [courseStudents, setCourseStudents] = useState([])
   const [newModuleTitle, setNewModuleTitle] = useState('')
   const [newModuleDesc, setNewModuleDesc] = useState('')
 
@@ -86,14 +87,25 @@ export default function CoursesPage() {
     setExpandedCourseId(courseId)
     setCourseModules([])
     setCourseSubmissions([])
+    setCourseStudents([])
 
     try {
-      const [modulesRes, submissionsRes] = await Promise.all([
+      const apiCalls = [
         api.get(`/courses/${courseId}/modules/`),
         api.get(`/courses/${courseId}/submissions/`)
-      ])
-      setCourseModules(modulesRes.data)
-      setCourseSubmissions(submissionsRes.data)
+      ]
+      
+      if (user?.role === 'admin') {
+        apiCalls.push(api.get(`/courses/${courseId}/enrolled_students/`))
+      }
+
+      const results = await Promise.all(apiCalls)
+      setCourseModules(results[0].data)
+      setCourseSubmissions(results[1].data)
+      
+      if (user?.role === 'admin') {
+        setCourseStudents(results[2].data)
+      }
     } catch (err) {
       setError('Failed to load course details.')
     }
@@ -338,6 +350,30 @@ export default function CoursesPage() {
                                   <span style={{color: '#888', fontSize: '0.85rem'}}>{sub.module_title}</span>
                                 </div>
                                 <p style={{ margin: 0, fontStyle: 'italic', color: '#ccc' }}>"{sub.content}"</p>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+                    )}
+
+                    {/* ADMIN UI: View All Enrolled Students */}
+                    {user?.role === 'admin' && (
+                      <div style={{ marginTop: '2rem', borderTop: '1px solid #333', paddingTop: '1.5rem' }}>
+                        <h4>Enrolled Students</h4>
+                        {courseStudents.length === 0 ? (
+                          <p style={{ color: '#888', fontSize: '0.9rem' }}>No students enrolled yet.</p>
+                        ) : (
+                          <ul style={{ listStyle: 'none', padding: 0 }}>
+                            {courseStudents.map(student => (
+                              <li key={student.id} style={{ padding: '0.75rem 1rem', background: '#1a1a1a', marginBottom: '0.5rem', borderRadius: '6px', border: '1px solid #333', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                <span>
+                                  <strong>{student.first_name || 'No'} {student.last_name || 'Name'}</strong> 
+                                  <span style={{color: '#aaa', marginLeft: '0.5rem'}}>({student.email})</span>
+                                </span>
+                                <span style={{color: '#888', fontSize: '0.85rem'}}>
+                                  Enrolled: {new Date(student.enrolled_at).toLocaleDateString()}
+                                </span>
                               </li>
                             ))}
                           </ul>
