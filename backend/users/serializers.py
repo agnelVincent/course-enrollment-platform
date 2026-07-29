@@ -10,6 +10,12 @@ class RegisterSerializer(serializers.ModelSerializer):
 
         fields = ['id', 'email', 'first_name', 'last_name', 'role', 'password']
 
+    def validate_role(self, value):
+
+        if value == User.Role.ADMIN:
+            raise serializers.ValidationError("Cannot self register as an admin.")
+        return value
+
     def create(self, validated_data):
         return User.objects.create_user(**validated_data)
 
