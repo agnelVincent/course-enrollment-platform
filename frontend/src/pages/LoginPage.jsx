@@ -23,10 +23,9 @@ export default function LoginPage() {
     } catch (err) {
 
       const data = err.response?.data
-      if (data?.non_field_errors) {
-        setError(data.non_field_errors[0])
-      } else if (data?.detail) {
-        setError(data.detail)
+      if (data && typeof data === 'object') {
+        const firstError = Object.values(data).flat()[0]
+        setError(firstError || 'Sign in failed.')
       } else {
         setError('Something went wrong. Please try again.')
       }
