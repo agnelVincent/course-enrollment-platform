@@ -9,7 +9,7 @@ class Course(models.Model):
                                     )
     created_at  = models.DateTimeField(auto_now_add=True)
     updated_at  = models.DateTimeField(auto_now=True)
-    
+
     def __str__(self):
         return self.title
 
@@ -20,6 +20,9 @@ class Module(models.Model):
     description = models.TextField(blank=True)
     order       = models.PositiveIntegerField(default=0)
     created_at  = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['order', 'created_at'] 
  
     def __str__(self):
         return f'{self.course.title} — {self.title}'
