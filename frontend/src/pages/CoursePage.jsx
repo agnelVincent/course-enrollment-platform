@@ -15,6 +15,12 @@ export default function CoursesPage() {
   const [newCourse, setNewCourse] = useState({ title: '', description: '' })
   const [createLoading, setCreateLoading] = useState(false)
 
+  const [expandedCourseId, setExpandedCourseId] = useState(null)
+  const [courseModules, setCourseModules] = useState([])
+  const [courseSubmissions, setCourseSubmissions] = useState([])
+  const [newModuleTitle, setNewModuleTitle] = useState('')
+  const [newModuleDesc, setNewModuleDesc] = useState('')
+
   const fetchCourses = () => {
     setLoading(true)
     api.get('/courses/')
@@ -67,6 +73,46 @@ export default function CoursesPage() {
       setCreateLoading(false)
     }
   }
+
+
+    const toggleManageCourse = async (courseId) => {
+    if (expandedCourseId === courseId) {
+      setExpandedCourseId(null) 
+      return
+    }
+    
+    setExpandedCourseId(courseId)
+    setCourseModules([])
+    setCourseSubmissions([])
+
+    try {
+      const [modulesRes, submissionsRes] = await Promise.all([
+        api.get(`/courses/${courseId}/modules/`),
+        api.get(`/courses/${courseId}/submissions/`)
+      ])
+      setCourseModules(modulesRes.data)
+      setCourseSubmissions(submissionsRes.data)
+    } catch (err) {
+      setError('Failed to load course details.')
+    }
+  }
+
+  const handleAddModule = async (e, courseId) => {
+    e.preventDefault()
+    try {
+      const res = await api.post(`/courses/${courseId}/modules/`, {
+        title: newModuleTitle,
+        description: newModuleDesc,
+        order: courseModules.length + 1
+      })
+      setCourseModules([...courseModules, res.data])
+      setNewModuleTitle('')
+      setNewModuleDesc('')
+    } catch (err) {
+      setError('Failed to add module.')
+    }
+  }
+
 
   const canCreateCourse = user?.role === 'instructor' || user?.role === 'admin'
 
