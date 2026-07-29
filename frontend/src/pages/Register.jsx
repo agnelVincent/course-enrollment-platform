@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../contexts/AuthContext'
 import api from '../api/axios'
+
 
 export default function RegisterPage() {
   const { login } = useAuth()
@@ -14,7 +15,7 @@ export default function RegisterPage() {
     password:   '',
     role:       'student',
   })
-  
+
   const [error,   setError]   = useState(null)
   const [loading, setLoading] = useState(false)
 

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
+import { Link } from 'react-router-dom'
 
 export default function LoginPage() {
   const { login } = useAuth()
@@ -76,6 +77,10 @@ export default function LoginPage() {
             {loading ? 'Signing in…' : 'Sign in'}
           </button>
         </form>
+
+        <p className="auth-switch">
+            Don't have an account? <Link to="/register">Create one</Link>
+        </p>
       </div>
     </div>
   )
