@@ -1,8 +1,8 @@
 from rest_framework import viewsets, status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.exceptions import PermissionDenied
-from .models import Course, Module, Enrolment
-from .serializers import CourseSerializer, CourseListSerializer, ModuleSerializer
+from .models import Course, Module, Enrolment, Submission
+from .serializers import CourseSerializer, CourseListSerializer, ModuleSerializer, SubmissionSerializer
 from .permissions import IsInstructor, IsAdmin, IsCourseOwnerOrAdmin
 from django.shortcuts import get_object_or_404
 from rest_framework.decorators import action
@@ -97,6 +97,42 @@ class ModuleViewSet(viewsets.ModelViewSet):
 
         serializer.save(course=course)
 
+
+
+
+class SubmissionViewSet(viewsets.ModelViewSet):
+    serializer_class = SubmissionSerializer
+
+    def get_queryset(self):
+
+        course_pk = self.kwargs['course_pk']
+        module_pk = self.kwargs.get('module_pk') 
+        user = self.request.user
+
+        qs = Submission.objects.filter(module__course_id=course_pk)
+        
+        if module_pk:
+            qs = qs.filter(module_id=module_pk)
+
+        if user.role == 'admin':
+            return qs
+        
+        elif user.role == 'instructor':
+            return qs.filter(module__course__instructor=user)
+        
+        elif user.role == 'student':
+            return qs.filter(student=user)
+            
+        return Submission.objects.none()
+
+    def get_permissions(self):
+        return [IsAuthenticated()]
+
+    def perform_create(self, serializer):
+        module_pk = self.kwargs['module_pk']
+        module = get_object_or_404(Module, pk=module_pk)
+        
+        serializer.save(student=self.request.user, module=module)
 
 
 
