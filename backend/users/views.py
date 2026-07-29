@@ -1,4 +1,12 @@
 from django.conf import settings
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework import status
+from rest_framework_simplejwt.tokens import RefreshToken
+
+
+from .serializers import RegisterSerializer, LoginSerializer, UserSerializer
 
 def set_auth_cookies(response, refresh):
 
@@ -14,3 +22,46 @@ def set_auth_cookies(response, refresh):
 
     response.set_cookie(settings.AUTH_COOKIE_REFRESH, str(refresh), max_age=60*60*24*7, **cookie_config)
 
+
+class RegisterView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        serializer = RegisterSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        user = serializer.save()
+
+        refresh = RefreshToken.for_user(user)
+        response = Response(UserSerializer(user).data, status=status.HTTP_201_CREATED)
+
+        set_auth_cookies(response, refresh)
+        return response
+
+
+class LoginView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        serializer = LoginSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        user = serializer.validated_data['user']
+
+        refresh = RefreshToken.for_user(user)
+        response = Response(UserSerializer(user).data, status=status.HTTP_200_OK)
+
+        set_auth_cookies(response, refresh)
+        return response
+
+
+class LogoutView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        response = Response({'detail': 'Logged out'}, status=status.HTTP_200_OK)
+
+        response.delete_cookie(settings.AUTH_COOKIE_ACCESS,  path=settings.AUTH_COOKIE_PATH)
+        response.delete_cookie(settings.AUTH_COOKIE_REFRESH, path=settings.AUTH_COOKIE_PATH)
+
+        return response
