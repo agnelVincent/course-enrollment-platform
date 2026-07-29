@@ -84,6 +84,10 @@ class ModuleViewSet(viewsets.ModelViewSet):
                 return course.modules.all()
             return Module.objects.none()
 
+        if user.role == 'student':
+            if Enrolment.objects.filter(student=user, course=course).exists():
+                return course.modules.all()
+
         return Module.objects.none()
 
 
