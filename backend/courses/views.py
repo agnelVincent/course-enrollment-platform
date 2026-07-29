@@ -19,7 +19,7 @@ class CourseViewSet(viewsets.ModelViewSet):
         return CourseSerializer
 
     def get_permissions(self):
-        if self.action in ['list', 'retrieve']:
+        if self.action in ['list', 'retrieve', 'enrol']:
             permission_classes = [IsAuthenticated]
 
         elif self.action == 'create':

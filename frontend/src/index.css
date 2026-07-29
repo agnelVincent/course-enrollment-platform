@@ -27,3 +27,8 @@
 .course-card h2 { margin: 0 0 0.5rem; font-size: 1.1rem; }
 .course-card p { color: #888; margin: 0 0 0.75rem; font-size: 0.9rem; }
 .course-meta { font-size: 0.8rem; color: #666; }
+
+
+.course-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; }
+.btn-small { width: auto; padding: 0.4rem 0.8rem; margin: 0; font-size: 0.9rem; }
+.enrolled-badge { color: #10b981; background: rgba(16, 185, 129, 0.1); padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.85rem; font-weight: 500; }

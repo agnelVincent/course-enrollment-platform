@@ -41,9 +41,10 @@ export default function CoursesPage() {
   const handleEnrol = async (courseId) => {
     try {
       await api.post(`/courses/${courseId}/enrol/`)
-      setCourses(courses.map(course =>
-        course.id === courseId
-          ? { ...course, is_enrolled: true }
+      
+      setCourses(courses.map(course => 
+        course.id === courseId 
+          ? { ...course, is_enrolled: true } 
           : course
       ))
     } catch (err) {
@@ -144,6 +145,7 @@ export default function CoursesPage() {
           <ul className="course-list">
             {courses.map((course) => (
               <li key={course.id} className="course-card">
+
                 <h2>{course.title}</h2>
                 <p>{course.description || 'No description provided.'}</p>
                 <div className="course-footer">
