@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Course, Module, Enrolment
+from .models import Course, Module, Enrolment, Submission
 
 
 class ModuleSerializer(serializers.ModelSerializer):
@@ -42,4 +42,16 @@ class CourseListSerializer(serializers.ModelSerializer):
         if request and request.user.is_authenticated and request.user.role == 'student':
             return Enrolment.objects.filter(student=request.user, course=obj).exists()
         return False
+
+
+
+class SubmissionSerializer(serializers.ModelSerializer):
+
+    student_email = serializers.ReadOnlyField(source='student.email')
+    module_title = serializers.ReadOnlyField(source='module.title')
+    
+    class Meta:
+        model = Submission
+        fields = ['id', 'student', 'student_email', 'module', 'module_title', 'content', 'submitted_at']
+        read_only_fields = ['id', 'student', 'submitted_at', 'module']
 
