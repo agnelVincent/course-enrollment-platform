@@ -2,8 +2,9 @@ import axios from 'axios'
 
 const api = axios.create({
   baseURL: 'http://localhost:8000/api',
-  withCredentials: true, 
+  withCredentials: true,
 })
+
 
 
 function getCsrfToken() {
@@ -12,6 +13,7 @@ function getCsrfToken() {
   if (parts.length === 2) return parts.pop().split(';').shift()
   return null
 }
+
 
 api.interceptors.request.use((config) => {
   const csrfToken = getCsrfToken()
@@ -36,6 +38,8 @@ const processQueue = (error) => {
   failedQueue = []
 }
 
+
+
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
@@ -45,42 +49,48 @@ api.interceptors.response.use(
       return Promise.reject(error)
     }
 
-    const isAuthEndpoint = originalRequest.url.includes('/auth/login') || originalRequest.url.includes('/auth/register') || originalRequest.url.includes('/auth/refresh')
+    const { status } = error.response
 
-    if (error.response.status === 401 && !originalRequest._retry && !isAuthEndpoint) {
-      
-      if (isRefreshing) {
-        return new Promise((resolve, reject) => {
-          failedQueue.push({ resolve, reject })
-        })
-          .then(() => api(originalRequest))
-          .catch((err) => Promise.reject(err))
-      }
-
-      originalRequest._retry = true
-      isRefreshing = true
-
-      try {
-        await api.post('/auth/refresh/')
-
-        processQueue(null)
-
-        return api(originalRequest)
-      } catch (refreshError) {
-
-        processQueue(refreshError)
-        
-        if (window.location.pathname !== '/login') {
-          window.location.href = '/login'
-        }
-
-        return Promise.reject(refreshError)
-      } finally {
-        isRefreshing = false
-      }
+    if (status !== 401 && status !== 403) {
+      return Promise.reject(error)
     }
 
-    return Promise.reject(error)
+    const skipRefresh = originalRequest.url.includes('/auth/login') || originalRequest.url.includes('/auth/register') ||
+      originalRequest.url.includes('/auth/refresh') ||
+      originalRequest.url.includes('/auth/me')   
+
+    if (skipRefresh || originalRequest._retry) {
+      return Promise.reject(error)
+    }
+
+    if (isRefreshing) {
+      return new Promise((resolve, reject) => {
+        failedQueue.push({ resolve, reject })
+      })
+        .then(() => api(originalRequest))
+        .catch((err) => Promise.reject(err))
+    }
+
+    originalRequest._retry = true
+    isRefreshing = true
+
+    try {
+      await api.post('/auth/refresh/')
+
+      processQueue(null)
+
+      return api(originalRequest)
+    } catch (refreshError) {
+      processQueue(refreshError)
+
+      if (window.location.pathname !== '/login') {
+        window.location.href = '/login'
+      }
+
+      return Promise.reject(refreshError)
+    } finally {
+      isRefreshing = false
+    }
   }
 )
 
