@@ -134,7 +134,7 @@ export default function CoursesPage() {
         delete newState[moduleId]
         return newState
       })
-      
+
     } catch (err) {
       setError('Failed to submit work.')
     }
@@ -234,10 +234,15 @@ export default function CoursesPage() {
                     </button>
                   )}
                   {user?.role === 'student' && course.is_enrolled && (
-                    <span className="enrolled-badge">✓ Enrolled</span>
+                    <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                      <span className="enrolled-badge">✓ Enrolled</span>
+                      <button className="btn-secondary btn-small" onClick={() => toggleManageCourse(course.id)}>
+                        {expandedCourseId === course.id ? 'Close' : 'View Course'}
+                      </button>
+                    </div>
                   )}
 
-                  {/* Instructor UI */}
+                  {/* Instructor / Admin UI */}
                   {(user?.role === 'instructor' || user?.role === 'admin') && (
                     <button className="btn-secondary btn-small" onClick={() => toggleManageCourse(course.id)}>
                       {expandedCourseId === course.id ? 'Close' : 'Manage Course'}
@@ -245,64 +250,103 @@ export default function CoursesPage() {
                   )}
                 </div>
 
-                {/* EXPANDED INSTRUCTOR PANEL */}
-                {expandedCourseId === course.id && (user?.role === 'instructor' || user?.role === 'admin') && (
-                  <div style={{ marginTop: '1.5rem', padding: '1rem', background: '#111', borderRadius: '6px' }}>
+                                {/* EXPANDED PANEL (Visible to Enrolled Students, Instructors, and Admins) */}
+                {expandedCourseId === course.id && (
+                  <div style={{ marginTop: '1.5rem', padding: '1.5rem', background: '#111', borderRadius: '8px' }}>
                     
-                    {/* Modules Section */}
-                    <h3 style={{ marginTop: 0 }}>Modules</h3>
+                    <h3 style={{ marginTop: 0 }}>Course Modules</h3>
                     {courseModules.length === 0 ? (
-                      <p style={{ color: '#888', fontSize: '0.9rem' }}>No modules yet.</p>
+                      <p style={{ color: '#888', fontSize: '0.9rem' }}>No modules available yet.</p>
                     ) : (
                       <ul style={{ listStyle: 'none', padding: 0 }}>
-                        {courseModules.map(mod => (
-                          <li key={mod.id} style={{ padding: '0.5rem', borderBottom: '1px solid #333' }}>
-                            <strong>{mod.title}</strong> - <span style={{color: '#888'}}>{mod.description}</span>
-                          </li>
-                        ))}
+                        {courseModules.map(mod => {
+                          
+                          // Look for a submission by the current student for this module
+                          const studentSub = courseSubmissions.find(sub => sub.module === mod.id && sub.student === user?.id)
+                          
+                          return (
+                            <li key={mod.id} style={{ padding: '1rem', background: '#1a1a1a', marginBottom: '1rem', borderRadius: '6px', border: '1px solid #333' }}>
+                              <strong style={{ fontSize: '1.1rem' }}>{mod.title}</strong>
+                              <p style={{ color: '#aaa', margin: '0.5rem 0' }}>{mod.description}</p>
+                              
+                              {/* STUDENT UI: Submission Form or Success Message */}
+                              {user?.role === 'student' && (
+                                <div style={{ marginTop: '1rem', borderTop: '1px solid #333', paddingTop: '1rem' }}>
+                                  {studentSub ? (
+                                    <div style={{ background: '#062817', padding: '1rem', borderRadius: '6px', border: '1px solid #166534' }}>
+                                      <p style={{ color: '#4ade80', margin: '0 0 0.5rem 0', fontWeight: 'bold' }}>✓ Work Submitted</p>
+                                      <p style={{ margin: 0, fontStyle: 'italic', color: '#ccc' }}>"{studentSub.content}"</p>
+                                    </div>
+                                  ) : (
+                                    <form onSubmit={(e) => handleSubmitWork(e, course.id, mod.id)} style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                                      <textarea 
+                                        placeholder="Type your submission for this module here..." 
+                                        required
+                                        rows="3"
+                                        style={{ padding: '0.75rem', background: '#222', color: '#fff', border: '1px solid #444', borderRadius: '4px', fontFamily: 'inherit' }}
+                                        onChange={(e) => setSubmissionText({ ...submissionText, [mod.id]: e.target.value })}
+                                        value={submissionText[mod.id] || ''}
+                                      />
+                                      <button type="submit" className="btn-primary btn-small" style={{ alignSelf: 'flex-start' }}>Submit Work</button>
+                                    </form>
+                                  )}
+                                </div>
+                              )}
+                            </li>
+                          )
+                        })}
                       </ul>
                     )}
 
-                    {/* Add Module Form */}
-                    <form onSubmit={(e) => handleAddModule(e, course.id)} style={{ display: 'flex', gap: '0.5rem', marginTop: '1rem' }}>
-                      <input 
-                        type="text" 
-                        placeholder="Module Title" 
-                        required 
-                        value={newModuleTitle}
-                        onChange={e => setNewModuleTitle(e.target.value)}
-                        style={{ flex: 1, padding: '0.4rem' }}
-                      />
-                      <input 
-                        type="text" 
-                        placeholder="Description (optional)" 
-                        value={newModuleDesc}
-                        onChange={e => setNewModuleDesc(e.target.value)}
-                        style={{ flex: 2, padding: '0.4rem' }}
-                      />
-                      <button type="submit" className="btn-primary btn-small">Add Module</button>
-                    </form>
+                    {/* INSTRUCTOR UI: Add Module Form */}
+                    {(user?.role === 'instructor' || user?.role === 'admin') && (
+                      <div style={{ marginTop: '2rem', borderTop: '1px solid #333', paddingTop: '1.5rem' }}>
+                        <h4>Add New Module</h4>
+                        <form onSubmit={(e) => handleAddModule(e, course.id)} style={{ display: 'flex', gap: '0.5rem' }}>
+                          <input 
+                            type="text" 
+                            placeholder="Module Title" 
+                            required 
+                            value={newModuleTitle}
+                            onChange={e => setNewModuleTitle(e.target.value)}
+                            style={{ flex: 1, padding: '0.5rem', background: '#222', color: 'white', border: '1px solid #444', borderRadius: '4px' }}
+                          />
+                          <input 
+                            type="text" 
+                            placeholder="Description (optional)" 
+                            value={newModuleDesc}
+                            onChange={e => setNewModuleDesc(e.target.value)}
+                            style={{ flex: 2, padding: '0.5rem', background: '#222', color: 'white', border: '1px solid #444', borderRadius: '4px' }}
+                          />
+                          <button type="submit" className="btn-primary btn-small">Add Module</button>
+                        </form>
+                      </div>
+                    )}
 
-                    {/* Submissions Section */}
-                    <h3 style={{ marginTop: '2rem' }}>Student Submissions</h3>
-                    {courseSubmissions.length === 0 ? (
-                      <p style={{ color: '#888', fontSize: '0.9rem' }}>No submissions yet.</p>
-                    ) : (
-                      <ul style={{ listStyle: 'none', padding: 0 }}>
-                        {courseSubmissions.map(sub => (
-                          <li key={sub.id} style={{ padding: '0.75rem', background: '#222', marginBottom: '0.5rem', borderRadius: '4px' }}>
-                            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.25rem' }}>
-                              <strong>{sub.student_email}</strong>
-                              <span style={{color: '#888', fontSize: '0.85rem'}}>{sub.module_title}</span>
-                            </div>
-                            <p style={{ margin: 0, fontStyle: 'italic' }}>"{sub.content}"</p>
-                          </li>
-                        ))}
-                      </ul>
+                    {/* INSTRUCTOR UI: View All Submissions */}
+                    {(user?.role === 'instructor' || user?.role === 'admin') && (
+                      <div style={{ marginTop: '2rem', borderTop: '1px solid #333', paddingTop: '1.5rem' }}>
+                        <h4>All Student Submissions</h4>
+                        {courseSubmissions.length === 0 ? (
+                          <p style={{ color: '#888', fontSize: '0.9rem' }}>No submissions yet.</p>
+                        ) : (
+                          <ul style={{ listStyle: 'none', padding: 0 }}>
+                            {courseSubmissions.map(sub => (
+                              <li key={sub.id} style={{ padding: '1rem', background: '#1a1a1a', marginBottom: '0.75rem', borderRadius: '6px', border: '1px solid #333' }}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
+                                  <strong>{sub.student_email}</strong>
+                                  <span style={{color: '#888', fontSize: '0.85rem'}}>{sub.module_title}</span>
+                                </div>
+                                <p style={{ margin: 0, fontStyle: 'italic', color: '#ccc' }}>"{sub.content}"</p>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
                     )}
                   </div>
-
                 )}
+                
               </li>
             ))}
           </ul>
