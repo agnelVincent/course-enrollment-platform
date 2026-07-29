@@ -49,3 +49,28 @@ class Enrolment(models.Model):
 
     def __str__(self):
         return f'{self.student.email} enrolled in {self.course.title}'
+
+
+
+class Submission(models.Model):
+    student = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='submissions',
+        limit_choices_to={'role': 'student'},
+    )
+
+    module = models.ForeignKey(
+        Module,
+        on_delete=models.CASCADE,
+        related_name='submissions'
+    )
+
+    content = models.TextField()
+    submitted_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-submitted_at']
+
+    def __str__(self):
+        return f'{self.student.email} - {self.module.title}'
